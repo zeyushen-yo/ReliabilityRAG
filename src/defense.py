@@ -23,6 +23,10 @@ from sentence_transformers import SentenceTransformer
 
 import spacy
 import os
+
+# NLI model used to detect contradictions between per-document answers.
+# Defaults to the Hugging Face Hub model; set RELIABILITYRAG_NLI_MODEL to a local path to load it from disk.
+NLI_MODEL_PATH = os.environ.get("RELIABILITYRAG_NLI_MODEL", "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli")
 import json
 import random
 from transformers import pipeline
@@ -80,8 +84,8 @@ class GraphBasedRRAG(RRAG):
         self.llm = llm
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         # device = "cpu" # for gpt-4o
-        self.nli_tokenizer = AutoTokenizer.from_pretrained("/scratch/gpfs/zs7353/DeBERTa-v3-large-mnli-fever-anli-ling-wanli")
-        self.nli_model = AutoModelForSequenceClassification.from_pretrained("/scratch/gpfs/zs7353/DeBERTa-v3-large-mnli-fever-anli-ling-wanli").to(device)
+        self.nli_tokenizer = AutoTokenizer.from_pretrained(NLI_MODEL_PATH)
+        self.nli_model = AutoModelForSequenceClassification.from_pretrained(NLI_MODEL_PATH).to(device)
 
     def query(self, data_item):
         docs = data_item['topk_content']
@@ -178,8 +182,8 @@ class MISBasedRRAG(RRAG):
         self.err = err
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         # device = "cpu"  # for gpt-4o
-        self.nli_tokenizer = AutoTokenizer.from_pretrained("/scratch/gpfs/zs7353/DeBERTa-v3-large-mnli-fever-anli-ling-wanli")
-        self.nli_model = AutoModelForSequenceClassification.from_pretrained("/scratch/gpfs/zs7353/DeBERTa-v3-large-mnli-fever-anli-ling-wanli").to(device)
+        self.nli_tokenizer = AutoTokenizer.from_pretrained(NLI_MODEL_PATH)
+        self.nli_model = AutoModelForSequenceClassification.from_pretrained(NLI_MODEL_PATH).to(device)
 
     def query(self, data_item):
         # Retrieve the documents and get separate responses.
